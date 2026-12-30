@@ -1,0 +1,44 @@
+name: iOS TestFlight
+
+# Manual trigger — run it from the Actions tab once the App Store Connect
+# secrets are set (after the Developer Program membership is active).
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Build number (optional; default = yymmddHHMM)"
+        required: false
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app
+
+      - name: Install tooling
+        run: |
+          brew install xcodegen || true
+          gem install fastlane --no-document
+
+      - name: Build & upload to TestFlight
+        working-directory: fastlane
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+        run: fastlane beta
+
+      - name: Upload IPA artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartCarEV-ipa
+          path: fastlane/build/*.ipa
+          if-no-files-found: ignore

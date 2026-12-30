@@ -1,0 +1,27 @@
+# Generated Xcode project (xcodegen creates it on CI)
+SmartCarEV.xcodeproj/
+
+# Build output
+build/
+DerivedData/
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Secrets — NEVER commit
+fastlane/asc_key.p8
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/test_output/
+
+# local scratch assets (icons were copied into Assets.xcassets)
+_assets/
+
+# macOS
+.DS_Store

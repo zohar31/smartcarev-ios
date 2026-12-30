@@ -1,0 +1,37 @@
+# XcodeGen spec — generates SmartCarEV.xcodeproj on the CI macOS runner.
+# Install: brew install xcodegen ; then: xcodegen generate
+name: SmartCarEV
+options:
+  bundleIdPrefix: com.smartcarev
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.38.0"
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_BITCODE: NO
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGN_STYLE: Automatic
+    # DEVELOPMENT_TEAM and signing are passed at build time by fastlane/xcodebuild.
+
+targets:
+  SmartCarEV:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    settings:
+      base:
+        PRODUCT_NAME: SmartCarEV
+        PRODUCT_BUNDLE_IDENTIFIER: com.smartcarev.app
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_IDENTITY: "Apple Distribution"
+        INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen

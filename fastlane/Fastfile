@@ -1,0 +1,68 @@
+default_platform(:ios)
+
+# SmartCarEV iOS — build + sign + upload from CI with NO Mac and NO password.
+# Signing uses the App Store Connect API key (.p8) + Xcode automatic provisioning
+# (-allowProvisioningUpdates), so Apple creates the distribution cert/profile on the fly.
+#
+# Required env (GitHub secrets):
+#   ASC_KEY_ID        App Store Connect API key id (e.g. ABC123DEF4)
+#   ASC_ISSUER_ID     API key issuer id (uuid)
+#   ASC_KEY_P8        the .p8 private key CONTENTS (-----BEGIN PRIVATE KEY----- …)
+#   DEVELOPMENT_TEAM  the 10-char Apple Team ID
+# Optional:
+#   BUILD_NUMBER      overrides the build number (defaults to the CI run number)
+
+platform :ios do
+
+  before_all do
+    # Generate the .xcodeproj from project.yml (no project file is committed).
+    sh("command -v xcodegen >/dev/null 2>&1 || brew install xcodegen")
+    sh("cd .. && xcodegen generate")
+  end
+
+  desc "Build the IPA and upload it to TestFlight"
+  lane :beta do
+    key_path = File.expand_path("asc_key.p8")
+    File.write(key_path, ENV["ASC_KEY_P8"]) if ENV["ASC_KEY_P8"]
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_filepath: key_path,
+      in_house: false
+    )
+
+    team = ENV["DEVELOPMENT_TEAM"]
+    build_num = ENV["BUILD_NUMBER"] || Time.now.strftime("%y%m%d%H%M")
+
+    auth = "-allowProvisioningUpdates " \
+           "-authenticationKeyPath #{key_path} " \
+           "-authenticationKeyID #{ENV['ASC_KEY_ID']} " \
+           "-authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']}"
+
+    build_app(
+      project: "SmartCarEV.xcodeproj",
+      scheme: "SmartCarEV",
+      configuration: "Release",
+      clean: true,
+      output_directory: "build",
+      output_name: "SmartCarEV.ipa",
+      export_method: "app-store",
+      xcargs: "#{auth} DEVELOPMENT_TEAM=#{team} CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=#{build_num}",
+      export_options: {
+        method: "app-store",
+        teamID: team,
+        signingStyle: "automatic",
+        destination: "export"
+      }
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: "com.smartcarev.app",
+      skip_waiting_for_build_processing: true,
+      distribute_external: false,
+      changelog: "SmartCarEV iOS build #{build_num}"
+    )
+  end
+end

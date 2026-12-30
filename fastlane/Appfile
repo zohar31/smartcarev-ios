@@ -1,0 +1,3 @@
+app_identifier("com.smartcarev.app")
+# Apple ID / team are supplied via the App Store Connect API key + DEVELOPMENT_TEAM env,
+# so no personal Apple ID or password is stored here.
