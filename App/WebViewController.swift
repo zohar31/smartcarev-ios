@@ -309,9 +309,9 @@ extension WebViewController: CLLocationManagerDelegate {
                 "longitude": c.longitude,
                 "accuracy": loc.horizontalAccuracy >= 0 ? loc.horizontalAccuracy : 50,
                 "altitude": loc.altitude,
-                "altitudeAccuracy": loc.verticalAccuracy >= 0 ? loc.verticalAccuracy : NSNull(),
-                "heading": loc.course >= 0 ? loc.course : NSNull(),
-                "speed": loc.speed >= 0 ? loc.speed : NSNull()
+                "altitudeAccuracy": loc.verticalAccuracy >= 0 ? loc.verticalAccuracy as Any : NSNull(),
+                "heading": loc.course >= 0 ? loc.course as Any : NSNull(),
+                "speed": loc.speed >= 0 ? loc.speed as Any : NSNull()
             ],
             "timestamp": Int(loc.timestamp.timeIntervalSince1970 * 1000)
         ]
