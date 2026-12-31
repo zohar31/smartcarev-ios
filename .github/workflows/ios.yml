@@ -1,6 +1,6 @@
 name: iOS TestFlight
 
-# Manual trigger â€” run it from the Actions tab once the App Store Connect
+# Manual trigger — run it from the Actions tab once the App Store Connect
 # secrets are set (after the Developer Program membership is active).
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - name: Checkout
